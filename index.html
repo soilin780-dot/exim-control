@@ -56,7 +56,7 @@ async function boot(session){
   const {data:p,error}=await db.from("profiles").select("user_id,nama,role").eq("user_id",user.id).single();
   if(error)throw error;if(!p)throw new Error("Profil akun belum terdaftar. Hubungi administrator.");
   profile=p;
-  profiles=isAdmin()?(await db.from("profiles").select("user_id,nama,role").order("nama")).data||[p]:[p];
+  if(isAdmin()){const {data:allProfiles,error:allProfilesError}=await db.from("profiles").select("user_id,nama,role").order("nama");if(allProfilesError)throw allProfilesError;profiles=allProfiles||[]}else{profiles=[p]}
   $("who").textContent=p.nama;$("role").textContent=isAdmin()?"ADMIN":"PEGAWAI";
   $("loginCard").classList.add("hidden");$("app").classList.remove("hidden");
   $("adminCard").classList.toggle("hidden",!isAdmin());
@@ -116,7 +116,7 @@ function exportRows(){let a=records;if($("filterDate").value)a=a.filter(r=>r.tan
 function download(name,body,type){const u=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement("a");a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
 $("csvBtn").onclick=()=>{const a=exportRows();if(!a.length)return alert("Tidak ada data untuk diekspor.");const h=["Tanggal","Nama","Kegiatan yang Dilaksanakan","Target / Output","Realisasi","Status","Kendala dan Tindak Lanjut"],k=["tanggal","nama","kegiatan","target_output","realisasi","status","kendala_tindak_lanjut"];const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';download("EXIM-Monitoring.csv","\uFEFF"+[h,...a.map(r=>k.map(x=>r[x]))].map(row=>row.map(cell).join(";")).join("\r\n"),"text/csv;charset=utf-8")};
 $("jsonBtn").onclick=()=>{const a=exportRows();if(!a.length)return alert("Tidak ada data untuk diekspor.");download("EXIM-Monitoring-backup.json",JSON.stringify({exported_at:new Date().toISOString(),data:a},null,2),"application/json")};
-db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY")$("recoveryBox").classList.remove("hidden");if(event==="SIGNED_IN"&&session)setTimeout(()=>boot(session),0)});
+db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){$("app").classList.add("hidden");$("loginCard").classList.remove("hidden");$("recoveryBox").classList.remove("hidden");return}if(event==="SIGNED_IN"&&session)setTimeout(()=>boot(session),0)});
 db.auth.getSession().then(({data,error})=>{if(error)say("loginMsg",error.message,"bad");else if(data.session)boot(data.session)});
 </script>
 </body></html>
