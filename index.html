@@ -83,6 +83,7 @@ async function startApp(session){
   if(!profile) throw new Error("Profil pengguna tidak ditemukan. Minta admin memeriksa tabel profiles dan user_id akun.");
   $("loginCard").classList.add("hidden");$("app").classList.remove("hidden");
   const isAdmin=profile.role==="admin";
+  if(isAdmin){const pr=await db.from("profiles").select("nama,user_id");if(pr.error)throw pr.error;profileUsers=Object.fromEntries((pr.data||[]).map(x=>[String(x.nama||"").toLowerCase(),x.user_id]));}
   $("who").textContent=profile.nama||currentUser.email;
   $("role").textContent=isAdmin?"ADMIN":"PEGAWAI";
   $("reportTitle").textContent=isAdmin?"Pemantauan Seluruh Kegiatan":"Laporan Kegiatan Saya";
@@ -105,7 +106,7 @@ async function loadRows(){
  const filtered=filter?allRows.filter(x=>x.tanggal===filter):allRows;
  $("stats").innerHTML=`<div class="stat">Laporan tampil<b>${filtered.length}</b></div><div class="stat">Selesai<b>${filtered.filter(x=>x.status==="Selesai").length}</b></div><div class="stat">Perlu perhatian<b>${filtered.filter(x=>["Terkendala","Belum Dilaksanakan"].includes(x.status)).length}</b></div>`;
  if(isAdmin){
-  const dates=["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"];
+  const dates=[...new Set(["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18",...allRows.map(r=>r.tanggal)])].sort();
   const summary=people.map(n=>{
    const done=dates.filter(d=>allRows.some(r=>r.nama===n&&r.tanggal===d)).length;
    return `<tr><td>${esc(n)}</td><td>${done}/5</td><td>${Math.round(done/5*100)}%</td></tr>`;
