@@ -18,7 +18,7 @@ button.secondary{background:#e7edf5;color:#18324d}button.danger{background:#a832
 table{border-collapse:collapse;width:100%;min-width:850px}th,td{border-bottom:1px solid #e5eaf0;padding:10px;text-align:left;vertical-align:top;font-size:14px}th{background:#f2f6fa}
 .tablewrap{overflow:auto}.muted{color:#64748b;font-size:13px}.hidden{display:none}.status{font-weight:700}.ok{color:#16834a}.warn{color:#b7791f}.bad{color:#b42318}
 @media print{body{background:#fff}.top{background:#fff;color:#000;box-shadow:none}.card{box-shadow:none;break-inside:avoid}button,#loginCard{display:none!important}main{max-width:none;margin:0;padding:0}table{min-width:0;font-size:10px}th,td{font-size:10px;padding:5px}}\n@media(max-width:650px){.grid,.stats{grid-template-columns:1fr}.full{grid-column:auto}}
-.screenOnly{display:table-cell}.signature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:35px}.signature-grid>div{min-height:130px;border-top:1px solid #94a3b8;padding-top:10px}@media print{.screenOnly, #formalReport button, #formalReport textarea, #formalReport select{display:none!important}#formalReport{display:block!important}#entryCard,#app>section:first-child,#app>section:nth-child(3){display:none!important}.signature-grid{grid-template-columns:repeat(3,1fr)}}</style>
+.person-group td{background:#e8eef5;font-weight:bold}.screenOnly{display:table-cell}.signature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:35px}.signature-grid>div{min-height:130px;border-top:1px solid #94a3b8;padding-top:10px}@media print{.screenOnly, #formalReport button, #formalReport textarea, #formalReport select{display:none!important}#formalReport{display:block!important}#entryCard,#app>section:first-child,#app>section:nth-child(3){display:none!important}.signature-grid{grid-template-columns:repeat(3,1fr)}}</style>
 </head>
 <body>
 <header class="top"><h1>Monitoring Kegiatan Harian REALTIME</h1><div class="sub">EXIM Control · Monitoring Kegiatan dan Realisasi Harian</div></header>
@@ -59,7 +59,7 @@ table{border-collapse:collapse;width:100%;min-width:850px}th,td{border-bottom:1p
 <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Kegiatan</th><th>Target / Output</th><th>Realisasi</th><th>Status</th><th>Kendala dan Tindak Lanjut</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="muted">Data diperbarui otomatis melalui koneksi realtime Supabase. Akses data tetap mengikuti izin akun.</p>
 </section>
-<section class="card" id="formalReport"><h2>B. MONITORING KEGIATAN DAN REALISASI HARIAN</h2><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Kegiatan yang Dilaksanakan</th><th>Target / Output</th><th>Realisasi</th><th>Status</th><th>Kendala dan Tindak Lanjut</th><th class="screenOnly">Aksi</th></tr></thead><tbody id="formalRows"></tbody></table></div><h2>C. STANDAR KOLABORASI TIM</h2><ul><li>Saling memberikan informasi dan data yang dibutuhkan agar dokumen serta administrasi tetap konsisten.</li><li>Melakukan koordinasi sejak awal apabila ditemukan ketidaksesuaian dokumen, data IT Inventory, atau administrasi Bonded Zone.</li><li>Membantu pekerjaan anggota tim lain sesuai kebutuhan operasional, tanpa mengabaikan tanggung jawab utama masing-masing.</li><li>Menyampaikan progres, kendala, dan tindak lanjut pekerjaan secara berkala kepada penanggung jawab/atasan.</li></ul><h2>D. EVALUASI</h2><p>Evaluasi dilakukan berdasarkan ketepatan waktu, akurasi dan kelengkapan hasil kerja, penyelesaian revisi/kendala, serta kontribusi kolaborasi antaranggota tim.</p><div class="signature-grid"><div><b>Disusun oleh</b><br><br><br>Nama: ______________________<br>Tanggal: ____________________</div><div><b>Diperiksa oleh</b><br><br><br>Nama: Desnita<br>Tanggal: ____________________</div><div><b>Disetujui oleh</b><br><br><br>Nama: Idris<br>Tanggal: ____________________</div></div></section>
+<section class="card" id="formalReport"><h2>B. MONITORING KEGIATAN DAN REALISASI HARIAN</h2><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Kegiatan yang Dilaksanakan</th><th>Target / Output</th><th>Realisasi</th><th>Status</th><th>Kendala dan Tindak Lanjut</th></tr></thead><tbody id="formalRows"></tbody></table></div><div class="row screenOnly" id="formalSaveArea" style="margin-top:12px"><button type="button" id="saveAllFormal">Simpan Semua Isian</button><span id="formalSaveMsg" class="muted"></span></div><h2>C. STANDAR KOLABORASI TIM</h2><ul><li>Saling memberikan informasi dan data yang dibutuhkan agar dokumen serta administrasi tetap konsisten.</li><li>Melakukan koordinasi sejak awal apabila ditemukan ketidaksesuaian dokumen, data IT Inventory, atau administrasi Bonded Zone.</li><li>Membantu pekerjaan anggota tim lain sesuai kebutuhan operasional, tanpa mengabaikan tanggung jawab utama masing-masing.</li><li>Menyampaikan progres, kendala, dan tindak lanjut pekerjaan secara berkala kepada penanggung jawab/atasan.</li></ul><h2>D. EVALUASI</h2><p>Evaluasi dilakukan berdasarkan ketepatan waktu, akurasi dan kelengkapan hasil kerja, penyelesaian revisi/kendala, serta kontribusi kolaborasi antaranggota tim.</p><div class="signature-grid"><div><b>Disusun oleh</b><br><br><br>Nama: ______________________<br>Tanggal: ____________________</div><div><b>Diperiksa oleh</b><br><br><br>Nama: Desnita<br>Tanggal: ____________________</div><div><b>Disetujui oleh</b><br><br><br>Nama: Idris<br>Tanggal: ____________________</div></div></section>
 </section>
 </main>
 <script>
@@ -115,35 +115,32 @@ async function loadRows(){
   $("stats").parentElement.insertBefore(box,$("stats").parentElement.querySelector(".row"));
  } else {$("adminSummary")?.remove();}
  $("rows").innerHTML=filtered.map(r=>`<tr><td>${esc(r.tanggal)}</td><td>${esc(r.nama)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.target_output)}</td><td>${esc(r.realisasi)}</td><td>${esc(r.status)}</td><td>${esc(r.kendala_tindak_lanjut)}</td></tr>`).join("")||'<tr><td colspan="7">Belum ada data untuk filter ini.</td></tr>';
+ renderFormalReport();
 }
 function renderFormalReport(){
  const dates=["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"];
  const names=profile?.role==="admin"?people:[profile?.nama].filter(Boolean);
  const map=new Map(allRows.map(r=>[r.tanggal+"|"+r.nama,r]));
- const editable=profile?.role!=="admin";
- const out=[];
+ const editable=profile?.role!=="admin"; const out=[];
  for(const n of names){
+  out.push('<tr class="person-group"><td colspan="7"><b>'+esc(n)+'</b></td></tr>');
   for(const d of dates){
-   const r=map.get(d+"|"+n)||{};
-   const key=d+"-"+n.toLowerCase();
-   const cell=(field,value)=>editable?'<textarea id="f-'+field+'-'+key+'" rows="2" style="min-width:135px">'+esc(value||"")+'</textarea>':esc(value||"");
-   const status=editable?'<select id="f-status-'+key+'"><option value="">Pilih</option>'+["Selesai","Dalam Proses","Terkendala","Belum Dilaksanakan"].map(s=>'<option '+(r.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select>':esc(r.status||"");
-   const save=editable?'<button type="button" onclick="saveFormalRow(\''+d+'\',\''+n+'\')">Simpan</button>':"";
-   out.push('<tr><td>'+d.split("-").reverse().join("-")+'</td><td>'+esc(n)+'</td><td>'+cell("kegiatan",r.kegiatan)+'</td><td>'+cell("target",r.target_output)+'</td><td>'+cell("realisasi",r.realisasi)+'</td><td>'+status+'</td><td>'+cell("kendala",r.kendala_tindak_lanjut)+'</td>'+(editable?'<td>'+save+'</td>':'')+'</tr>');
+   const r=map.get(d+"|"+n)||{}; const key=d+"-"+n.toLowerCase();
+   const field=(id,value)=>editable?'<textarea id="f-'+id+'-'+key+'" rows="2" style="min-width:125px">'+esc(value||"")+'</textarea>':esc(value||"");
+   const status=editable?'<select id="f-status-'+key+'"><option value="">Pilih status</option>'+["Selesai","Dalam Proses","Terkendala","Belum Dilaksanakan"].map(s=>'<option value="'+s+'" '+(r.status===s?"selected":"")+' >'+s+'</option>').join("")+'</select>':esc(r.status||"");
+   out.push('<tr><td>'+d.split("-").reverse().join("-")+'</td><td></td><td>'+field("kegiatan",r.kegiatan)+'</td><td>'+field("target",r.target_output)+'</td><td>'+field("realisasi",r.realisasi)+'</td><td>'+status+'</td><td>'+field("kendala",r.kendala_tindak_lanjut)+'</td></tr>');
   }
  }
- $("formalRows").innerHTML=out.join("");
+ $("formalRows").innerHTML=out.join(""); $("formalSaveArea").style.display=editable?"flex":"none";
 }
-async function saveFormalRow(date,name){
+async function saveAllFormal(){
  if(!currentUser||!profile||profile.role==="admin")return;
- const key=date+"-"+name.toLowerCase();
- const get=id=>document.getElementById("f-"+id+"-"+key);
- const payload={tanggal:date,nama:name,kegiatan:get("kegiatan").value.trim(),target_output:get("target").value.trim(),realisasi:get("realisasi").value.trim(),status:get("status").value,kendala_tindak_lanjut:get("kendala").value.trim(),user_id:currentUser.id,updated_at:new Date().toISOString()};
- if(!payload.kegiatan||!payload.target_output){alert("Isi Kegiatan dan Target / Output terlebih dahulu.");return;}
- const {error}=await db.from("monitoring_kegiatan").upsert(payload,{onConflict:"tanggal,nama"});
- if(error){alert("Gagal menyimpan "+name+" tanggal "+date+": "+error.message);return;}
- await loadRows();
- alert("Isian "+name+" tanggal "+date.split("-").reverse().join("-")+" berhasil disimpan.");
+ const dates=["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"]; const name=profile.nama;
+ const payloads=dates.map(date=>{const key=date+"-"+name.toLowerCase();const get=id=>document.getElementById("f-"+id+"-"+key);return {tanggal:date,nama:name,kegiatan:get("kegiatan").value.trim(),target_output:get("target").value.trim(),realisasi:get("realisasi").value.trim(),status:get("status").value,kendala_tindak_lanjut:get("kendala").value.trim(),user_id:currentUser.id,updated_at:new Date().toISOString()};}).filter(r=>r.kegiatan||r.target_output||r.realisasi||r.status||r.kendala_tindak_lanjut);
+ if(!payloads.length){alert("Belum ada isian untuk disimpan.");return;}
+ $("formalSaveMsg").textContent="Menyimpan..."; const {error}=await db.from("monitoring_kegiatan").upsert(payloads,{onConflict:"tanggal,nama"});
+ if(error){$("formalSaveMsg").textContent="Gagal menyimpan: "+error.message;return;}
+ $("formalSaveMsg").textContent="Semua isian berhasil disimpan."; await loadRows();
 }
 function exportRows(){const date=$("filterDate").value;return date?allRows.filter(r=>r.tanggal===date):allRows;}
 function downloadFile(filename,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -167,7 +164,7 @@ $("entryForm").onsubmit=async e=>{
  if(error){msg("saveMsg","Gagal: "+error.message,"bad");return;}
  msg("saveMsg","Berhasil disimpan.","ok");$("entryForm").reset();$("tanggal").value=new Date().toISOString().slice(0,10);$("nama").value=profile.nama||"Desnita";await loadRows();
 };
-$("refreshBtn").onclick=loadRows;$("filterDate").onchange=loadRows;$("printBtn").onclick=()=>window.print();$("printTemplateBtn").onclick=()=>{renderFormalReport();window.print();};$("clearFilter").onclick=()=>{$("filterDate").value="";loadRows();};
+$("saveAllFormal").onclick=saveAllFormal;$("refreshBtn").onclick=loadRows;$("filterDate").onchange=loadRows;$("printBtn").onclick=()=>window.print();$("printTemplateBtn").onclick=()=>{renderFormalReport();window.print();};$("clearFilter").onclick=()=>{$("filterDate").value="";loadRows();};
 $("tanggal").value=new Date().toISOString().slice(0,10);
 db.auth.getSession().then(({data})=>{if(data.session)startApp(data.session);});
 </script>
