@@ -69,6 +69,8 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser=null, profile=null, channel=null, allRows=[], profileUsers={};
 const $=id=>document.getElementById(id);
 const people=["Desnita","Syukri","Jessica"];
+const baseDates=["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"];
+function getMonitoringDates(){return [...new Set([...baseDates,...allRows.map(r=>r.tanggal).filter(Boolean)])].sort();}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function msg(id,text,cls="muted"){ $(id).textContent=text; $(id).className=cls; }
 async function getProfile(user){
@@ -106,21 +108,21 @@ async function loadRows(){
  const filtered=filter?allRows.filter(x=>x.tanggal===filter):allRows;
  $("stats").innerHTML=`<div class="stat">Laporan tampil<b>${filtered.length}</b></div><div class="stat">Selesai<b>${filtered.filter(x=>x.status==="Selesai").length}</b></div><div class="stat">Perlu perhatian<b>${filtered.filter(x=>["Terkendala","Belum Dilaksanakan"].includes(x.status)).length}</b></div>`;
  if(isAdmin){
-  const dates=[...new Set(["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18",...allRows.map(r=>r.tanggal)])].sort();
+  const dates=getMonitoringDates();
   const summary=people.map(n=>{
    const done=dates.filter(d=>allRows.some(r=>r.nama===n&&r.tanggal===d)).length;
-   return `<tr><td>${esc(n)}</td><td>${done}/5</td><td>${Math.round(done/5*100)}%</td></tr>`;
+   return `<tr><td>${esc(n)}</td><td>${done}/${dates.length}</td><td>${dates.length?Math.round(done/dates.length*100):0}%</td></tr>`;
   }).join("");
   $("adminSummary")?.remove();
   const box=document.createElement("div");box.id="adminSummary";box.className="card";
-  box.innerHTML='<h3>Rekap Pengisian Kegiatan</h3><div class="tablewrap"><table style="min-width:0"><thead><tr><th>Nama</th><th>Hari terisi</th><th>Persentase</th></tr></thead><tbody>'+summary+'</tbody></table></div><p class="muted">Persentase dihitung dari tanggal pemantauan 14–18 Desember 2026 dan tanggal lain yang sudah memiliki data.</p>';
+  box.innerHTML='<h3>Rekap Pengisian Kegiatan</h3><div class="tablewrap"><table style="min-width:0"><thead><tr><th>Nama</th><th>Hari terisi</th><th>Persentase</th></tr></thead><tbody>'+summary+'</tbody></table></div><p class="muted">Persentase dihitung dari tanggal dasar 14–18 Desember 2026 ditambah seluruh tanggal lain yang sudah memiliki data.</p>';
   $("stats").parentElement.insertBefore(box,$("stats").parentElement.querySelector(".row"));
  } else {$("adminSummary")?.remove();}
  $("rows").innerHTML=filtered.map(r=>`<tr><td>${esc(r.tanggal)}</td><td>${esc(r.nama)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.target_output)}</td><td>${esc(r.realisasi)}</td><td>${esc(r.status)}</td><td>${esc(r.kendala_tindak_lanjut)}</td></tr>`).join("")||'<tr><td colspan="7">Belum ada data untuk filter ini.</td></tr>';
  renderFormalReport();
 }
 function renderFormalReport(){
- const dates=["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"];
+ const dates=getMonitoringDates();
  const names=profile?.role==="admin"?people:[profile?.nama].filter(Boolean);
  const map=new Map(allRows.map(r=>[r.tanggal+"|"+r.nama,r])); const out=[];
  for(const n of names){
@@ -136,7 +138,7 @@ function renderFormalReport(){
 }
 async function saveAllFormal(){
  if(!currentUser||!profile)return;
- const dates=["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"];
+ const dates=getMonitoringDates();
  const names=profile.role==="admin"?people:[profile.nama].filter(Boolean); const payloads=[];
  for(const name of names){for(const date of dates){const key=date+"-"+name.toLowerCase();const get=id=>document.getElementById("f-"+id+"-"+key);const row={tanggal:date,nama:name,kegiatan:get("kegiatan").value.trim(),target_output:get("target").value.trim(),realisasi:get("realisasi").value.trim(),status:get("status").value,kendala_tindak_lanjut:get("kendala").value.trim(),user_id:profile.role==="admin"?(profileUsers[name.toLowerCase()]||currentUser.id):currentUser.id,updated_at:new Date().toISOString()};if(row.kegiatan||row.target_output||row.realisasi||row.status||row.kendala_tindak_lanjut)payloads.push(row);}}
  if(!payloads.length){alert("Belum ada isian untuk disimpan.");return;}
