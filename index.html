@@ -17,7 +17,7 @@ button.secondary{background:#e7edf5;color:#18324d}button.danger{background:#a832
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#edf4fb;padding:15px;border-radius:9px}.stat b{display:block;font-size:25px;margin-top:5px}
 table{border-collapse:collapse;width:100%;min-width:850px}th,td{border-bottom:1px solid #e5eaf0;padding:10px;text-align:left;vertical-align:top;font-size:14px}th{background:#f2f6fa}
 .tablewrap{overflow:auto}.muted{color:#64748b;font-size:13px}.hidden{display:none}.status{font-weight:700}.ok{color:#16834a}.warn{color:#b7791f}.bad{color:#b42318}
-@media(max-width:650px){.grid,.stats{grid-template-columns:1fr}.full{grid-column:auto}}
+@media print{body{background:#fff}.top{background:#fff;color:#000;box-shadow:none}.card{box-shadow:none;break-inside:avoid}button,#loginCard{display:none!important}main{max-width:none;margin:0;padding:0}table{min-width:0;font-size:10px}th,td{font-size:10px;padding:5px}}\n@media(max-width:650px){.grid,.stats{grid-template-columns:1fr}.full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -55,7 +55,7 @@ table{border-collapse:collapse;width:100%;min-width:850px}th,td{border-bottom:1p
 <section class="card">
 <h2 id="reportTitle">Laporan Kegiatan Saya</h2>
 <div id="stats" class="stats"></div>
-<div class="row" style="margin:16px 0"><label style="margin:0">Filter tanggal</label><input id="filterDate" type="date" style="max-width:190px"><button id="clearFilter" class="secondary">Semua tanggal</button><button id="refreshBtn" class="secondary">Muat ulang</button></div>
+<div class="row" style="margin:16px 0"><label style="margin:0">Filter tanggal</label><input id="filterDate" type="date" style="max-width:190px"><button id="clearFilter" class="secondary">Semua tanggal</button><button id="refreshBtn" class="secondary">Muat ulang</button><button id="printBtn" class="secondary">Cetak / Simpan PDF</button></div>
 <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Kegiatan</th><th>Target / Output</th><th>Realisasi</th><th>Status</th><th>Kendala dan Tindak Lanjut</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="muted">Data diperbarui otomatis melalui koneksi realtime Supabase. Akses data tetap mengikuti izin akun.</p>
 </section>
@@ -87,7 +87,7 @@ async function startApp(session){
   $("reportTitle").textContent=isAdmin?"Pemantauan Seluruh Kegiatan":"Laporan Kegiatan Saya";
   $("nama").value=profile.nama||"Desnita";
   $("nama").disabled=!isAdmin;
-  $("entryCard").classList.toggle("hidden",isAdmin?false:false);
+  $("entryCard").classList.toggle("hidden",isAdmin);
   msg("connection","Terhubung ke Supabase · "+currentUser.email,"ok");
   await loadRows();
   if(channel) await db.removeChannel(channel);
@@ -95,15 +95,25 @@ async function startApp(session){
  }catch(e){$("app").classList.add("hidden");$("loginCard").classList.remove("hidden");msg("loginMsg",e.message,"bad");}
 }
 async function loadRows(){
- let q=db.from("monitoring_kegiatan").select("*").order("tanggal",{ascending:false}).order("nama");
- const d=$("filterDate").value;if(d)q=q.eq("tanggal",d);
- const {data,error}=await q;
+ const {data,error}=await db.from("monitoring_kegiatan").select("*").order("tanggal",{ascending:false}).order("nama");
  if(error){msg("connection","Gagal memuat data: "+error.message,"bad");return;}
  allRows=data||[];
  const isAdmin=profile?.role==="admin";
- const counts=allRows.length;
- $("stats").innerHTML=`<div class="stat">Laporan tampil<b>${counts}</b></div><div class="stat">Selesai<b>${allRows.filter(x=>x.status==="Selesai").length}</b></div><div class="stat">Perlu perhatian<b>${allRows.filter(x=>["Terkendala","Belum Dilaksanakan"].includes(x.status)).length}</b></div>`;
- $("rows").innerHTML=allRows.map(r=>`<tr><td>${esc(r.tanggal)}</td><td>${esc(r.nama)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.target_output)}</td><td>${esc(r.realisasi)}</td><td>${esc(r.status)}</td><td>${esc(r.kendala_tindak_lanjut)}</td></tr>`).join("")||'<tr><td colspan="7">Belum ada data untuk filter ini.</td></tr>';
+ const filter=$("filterDate").value;
+ const filtered=filter?allRows.filter(x=>x.tanggal===filter):allRows;
+ $("stats").innerHTML=`<div class="stat">Laporan tampil<b>${filtered.length}</b></div><div class="stat">Selesai<b>${filtered.filter(x=>x.status==="Selesai").length}</b></div><div class="stat">Perlu perhatian<b>${filtered.filter(x=>["Terkendala","Belum Dilaksanakan"].includes(x.status)).length}</b></div>`;
+ if(isAdmin){
+  const dates=["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"];
+  const summary=people.map(n=>{
+   const done=dates.filter(d=>allRows.some(r=>r.nama===n&&r.tanggal===d)).length;
+   return `<tr><td>${esc(n)}</td><td>${done}/5</td><td>${Math.round(done/5*100)}%</td></tr>`;
+  }).join("");
+  $("adminSummary")?.remove();
+  const box=document.createElement("div");box.id="adminSummary";box.className="card";
+  box.innerHTML='<h3>Rekap Pengisian 14–18 Desember 2026</h3><div class="tablewrap"><table style="min-width:0"><thead><tr><th>Nama</th><th>Hari terisi</th><th>Persentase</th></tr></thead><tbody>'+summary+'</tbody></table></div><p class="muted">Persentase dihitung dari 5 tanggal pemantauan. Laporan kosong tidak dibuat otomatis.</p>';
+  $("stats").parentElement.insertBefore(box,$("stats").parentElement.querySelector(".row"));
+ } else {$("adminSummary")?.remove();}
+ $("rows").innerHTML=filtered.map(r=>`<tr><td>${esc(r.tanggal)}</td><td>${esc(r.nama)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.target_output)}</td><td>${esc(r.realisasi)}</td><td>${esc(r.status)}</td><td>${esc(r.kendala_tindak_lanjut)}</td></tr>`).join("")||'<tr><td colspan="7">Belum ada data untuk filter ini.</td></tr>';
 }
 $("loginBtn").onclick=async()=>{
  msg("loginMsg","Memeriksa akun...");
@@ -121,7 +131,7 @@ $("entryForm").onsubmit=async e=>{
  if(error){msg("saveMsg","Gagal: "+error.message,"bad");return;}
  msg("saveMsg","Berhasil disimpan.","ok");$("entryForm").reset();$("tanggal").value=new Date().toISOString().slice(0,10);$("nama").value=profile.nama||"Desnita";await loadRows();
 };
-$("refreshBtn").onclick=loadRows;$("filterDate").onchange=loadRows;$("clearFilter").onclick=()=>{$("filterDate").value="";loadRows();};
+$("refreshBtn").onclick=loadRows;$("filterDate").onchange=loadRows;$("printBtn").onclick=()=>window.print();$("clearFilter").onclick=()=>{$("filterDate").value="";loadRows();};
 $("tanggal").value=new Date().toISOString().slice(0,10);
 db.auth.getSession().then(({data})=>{if(data.session)startApp(data.session);});
 </script>
