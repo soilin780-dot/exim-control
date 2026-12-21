@@ -29,7 +29,7 @@ table{border-collapse:collapse;width:100%;min-width:850px}th,td{border-bottom:1p
 <div class="grid">
 <div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@perusahaan.com"></div>
 <div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
-</div><p><button id="loginBtn">Login</button></p><div id="loginMsg" class="muted"></div>
+</div><p class="row"><button id="loginBtn" type="button">Login</button><button id="resetBtn" type="button" class="secondary">Lupa password? Kirim tautan reset</button></p><div id="loginMsg" class="muted"></div>
 </section>
 
 <section id="app" class="hidden">
@@ -148,6 +148,7 @@ function exportName(ext){const d=$("filterDate").value;const stamp=new Date().to
 function csvCell(value){let s=String(value??"");if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 $("csvBtn").onclick=()=>{const rows=exportRows();if(!rows.length){alert("Belum ada data untuk diunduh.");return;}const headers=["Tanggal","Nama","Kegiatan yang Dilaksanakan","Target / Output","Realisasi","Status","Kendala dan Tindak Lanjut"];const keys=["tanggal","nama","kegiatan","target_output","realisasi","status","kendala_tindak_lanjut"];const csv="\\uFEFF"+[headers,...rows.map(r=>keys.map(k=>r[k]))].map(row=>row.map(csvCell).join(";")).join("\\r\\n");downloadFile(exportName("csv"),csv,"text/csv;charset=utf-8;");};
 $("jsonBtn").onclick=()=>{const rows=exportRows();if(!rows.length){alert("Belum ada data untuk diunduh.");return;}const backup={judul:"Monitoring Kegiatan dan Realisasi Harian",waktu_ekspor:new Date().toISOString(),filter_tanggal:$("filterDate").value||"Semua tanggal",jumlah_data:rows.length,data:rows};downloadFile(exportName("json"),JSON.stringify(backup,null,2),"application/json;charset=utf-8");};
+$("resetBtn").onclick=async()=>{const email=$("email").value.trim();if(!email){msg("loginMsg","Masukkan email akun terlebih dahulu.","bad");return;}msg("loginMsg","Meminta tautan reset password...");const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error){msg("loginMsg","Gagal mengirim tautan reset: "+error.message,"bad");return;}msg("loginMsg","Jika email terdaftar dan pengiriman email Supabase aktif, tautan reset telah dikirim. Periksa Inbox dan Spam.","ok");};
 $("loginBtn").onclick=async()=>{
  msg("loginMsg","Memeriksa akun...");
  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
