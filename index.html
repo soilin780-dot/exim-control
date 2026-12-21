@@ -55,7 +55,7 @@ table{border-collapse:collapse;width:100%;min-width:850px}th,td{border-bottom:1p
 <section class="card">
 <h2 id="reportTitle">Laporan Kegiatan Saya</h2>
 <div id="stats" class="stats"></div>
-<div class="row" style="margin:16px 0"><label style="margin:0">Filter tanggal</label><input id="filterDate" type="date" style="max-width:190px"><button id="clearFilter" class="secondary">Semua tanggal</button><button id="refreshBtn" class="secondary">Muat ulang</button><button id="printBtn" class="secondary">Cetak / Simpan PDF</button></div>
+<div class="row" style="margin:16px 0"><label style="margin:0">Filter tanggal</label><input id="filterDate" type="date" style="max-width:190px"><button id="clearFilter" class="secondary">Semua tanggal</button><button id="refreshBtn" class="secondary">Muat ulang</button><button id="printBtn" class="secondary">Cetak / Simpan PDF</button><button id="csvBtn" class="secondary">Unduh Excel (CSV)</button><button id="jsonBtn" class="secondary">Unduh JSON</button></div>
 <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Kegiatan</th><th>Target / Output</th><th>Realisasi</th><th>Status</th><th>Kendala dan Tindak Lanjut</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="muted">Data diperbarui otomatis melalui koneksi realtime Supabase. Akses data tetap mengikuti izin akun.</p>
 </section>
@@ -115,6 +115,12 @@ async function loadRows(){
  } else {$("adminSummary")?.remove();}
  $("rows").innerHTML=filtered.map(r=>`<tr><td>${esc(r.tanggal)}</td><td>${esc(r.nama)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.target_output)}</td><td>${esc(r.realisasi)}</td><td>${esc(r.status)}</td><td>${esc(r.kendala_tindak_lanjut)}</td></tr>`).join("")||'<tr><td colspan="7">Belum ada data untuk filter ini.</td></tr>';
 }
+function exportRows(){const date=$("filterDate").value;return date?allRows.filter(r=>r.tanggal===date):allRows;}
+function downloadFile(filename,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportName(ext){const d=$("filterDate").value;const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");return "EXIM-Monitoring-"+(d||"Semua-Tanggal")+"-"+stamp+"."+ext;}
+function csvCell(value){let s=String(value??"");if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+$("csvBtn").onclick=()=>{const rows=exportRows();if(!rows.length){alert("Belum ada data untuk diunduh.");return;}const headers=["Tanggal","Nama","Kegiatan yang Dilaksanakan","Target / Output","Realisasi","Status","Kendala dan Tindak Lanjut"];const keys=["tanggal","nama","kegiatan","target_output","realisasi","status","kendala_tindak_lanjut"];const csv="\\uFEFF"+[headers,...rows.map(r=>keys.map(k=>r[k]))].map(row=>row.map(csvCell).join(";")).join("\\r\\n");downloadFile(exportName("csv"),csv,"text/csv;charset=utf-8;");};
+$("jsonBtn").onclick=()=>{const rows=exportRows();if(!rows.length){alert("Belum ada data untuk diunduh.");return;}const backup={judul:"Monitoring Kegiatan dan Realisasi Harian",waktu_ekspor:new Date().toISOString(),filter_tanggal:$("filterDate").value||"Semua tanggal",jumlah_data:rows.length,data:rows};downloadFile(exportName("json"),JSON.stringify(backup,null,2),"application/json;charset=utf-8");};
 $("loginBtn").onclick=async()=>{
  msg("loginMsg","Memeriksa akun...");
  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
