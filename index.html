@@ -99,6 +99,7 @@ async function loadRows(){
  const {data,error}=await db.from("monitoring_kegiatan").select("*").order("tanggal",{ascending:false}).order("nama");
  if(error){msg("connection","Gagal memuat data: "+error.message,"bad");return;}
  allRows=data||[];
+ renderFormalReport();
  const isAdmin=profile?.role==="admin";
  const filter=$("filterDate").value;
  const filtered=filter?allRows.filter(x=>x.tanggal===filter):allRows;
