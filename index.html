@@ -1,180 +1,122 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Monitoring Kegiatan Harian REALTIME</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fb}
-*{box-sizing:border-box}body{margin:0}.top{background:#123b68;color:white;padding:22px 5%;box-shadow:0 2px 8px #0002}
-h1{font-size:clamp(21px,3vw,30px);margin:0 0 6px}.sub{opacity:.85}
-main{max-width:1200px;margin:24px auto;padding:0 16px}.card{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 2px 12px #10204012}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit}
-textarea{min-height:82px;resize:vertical}.full{grid-column:1/-1}button{border:0;border-radius:7px;padding:11px 16px;background:#1769aa;color:white;font-weight:700;cursor:pointer}
-button.secondary{background:#e7edf5;color:#18324d}button.danger{background:#a83232}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#edf4fb;padding:15px;border-radius:9px}.stat b{display:block;font-size:25px;margin-top:5px}
-table{border-collapse:collapse;width:100%;min-width:850px}th,td{border-bottom:1px solid #e5eaf0;padding:10px;text-align:left;vertical-align:top;font-size:14px}th{background:#f2f6fa}
-.tablewrap{overflow:auto}.muted{color:#64748b;font-size:13px}.hidden{display:none}.status{font-weight:700}.ok{color:#16834a}.warn{color:#b7791f}.bad{color:#b42318}
-@media print{body{background:#fff}.top{background:#fff;color:#000;box-shadow:none}.card{box-shadow:none;break-inside:avoid}button,#loginCard{display:none!important}main{max-width:none;margin:0;padding:0}table{min-width:0;font-size:10px}th,td{font-size:10px;padding:5px}}
-@media(max-width:650px){.grid,.stats{grid-template-columns:1fr}.full{grid-column:auto}}
-.person-group td{background:#e8eef5;font-weight:bold}.screenOnly{display:table-cell}.signature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:35px}.signature-grid>div{min-height:130px;border-top:1px solid #94a3b8;padding-top:10px}@media print{.screenOnly, #formalReport button, #formalReport textarea, #formalReport select, #formalReport input{display:none!important}#formalReport{display:block!important}#entryCard,#app>section:first-child,#app>section:nth-child(3){display:none!important}.signature-grid{grid-template-columns:repeat(3,1fr)}}#legacyReport{display:none!important}#formalReport{display:block}</style>
+:root{font-family:Arial,sans-serif;color:#182538;background:#f2f5f9}*{box-sizing:border-box}body{margin:0}.top{background:#123b68;color:#fff;padding:22px max(18px,calc((100% - 1180px)/2));box-shadow:0 2px 10px #0002}h1{font-size:clamp(22px,3vw,30px);margin:0 0 5px}.sub{opacity:.85}main{max-width:1180px;margin:24px auto;padding:0 16px}.card{background:#fff;border:1px solid #e3e9f0;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 3px 14px #1020400b}h2{font-size:20px;margin:0 0 16px}h3{margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:#fff}textarea{min-height:82px;resize:vertical}.full{grid-column:1/-1}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}button{border:0;border-radius:7px;padding:11px 15px;background:#1769aa;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#e8eef5;color:#20374f}button.danger{background:#ad3030}.muted{font-size:13px;color:#65758a}.ok{color:#16834a}.bad{color:#b42318}.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#edf4fb;padding:15px;border-radius:9px}.stat b{display:block;font-size:26px;margin-top:5px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:850px}th,td{border-bottom:1px solid #e5eaf0;padding:10px;text-align:left;vertical-align:top;font-size:13px}th{background:#f2f6fa;position:sticky;top:0}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef2f7;font-size:12px;font-weight:700}.pill.done{background:#e4f6eb;color:#176b3a}.pill.missing{background:#fff0e8;color:#a34a17}.actions{white-space:nowrap}.actions button{padding:7px 9px;font-size:12px}.signature{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:36px}.signature>div{min-height:115px;border-top:1px solid #aab5c2;padding-top:10px}.notice{padding:10px 12px;background:#f1f6fb;border-radius:8px}.person-title{background:#eaf0f6;font-weight:700}.empty{text-align:center;color:#778397;padding:24px}@media(max-width:680px){.grid,.stats{grid-template-columns:1fr}.full{grid-column:auto}.signature{grid-template-columns:1fr}}@media print{body{background:#fff}.top{background:#fff;color:#111;box-shadow:none;padding:8px 0}main{max-width:none;margin:0;padding:0}.card{box-shadow:none;border:0;padding:8px 0}.no-print,#loginCard,#entryCard,#userBar{display:none!important}#reportCard{display:block!important}table{min-width:0}th,td{font-size:9px;padding:5px}.signature{grid-template-columns:repeat(3,1fr)}}
+</style>
 </head>
 <body>
 <header class="top"><h1>Monitoring Kegiatan Harian REALTIME</h1><div class="sub">EXIM Control · Monitoring Kegiatan dan Realisasi Harian</div></header>
 <main>
 <section class="card" id="loginCard">
-<h2>Login Pengguna</h2>
-<p class="muted">Gunakan email dan password akun masing-masing yang telah didaftarkan oleh administrator.</p>
-<div class="grid">
-<div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@perusahaan.com"></div>
-<div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
-</div><p class="row"><button id="loginBtn" type="button">Login</button><button id="resetBtn" type="button" class="secondary">Lupa password? Kirim tautan reset</button></p><div id="loginMsg" class="muted"></div>
-<div id="recoveryBox" class="card hidden" style="margin-top:14px;background:#f7faff"><h3>Buat Password Baru</h3><p class="muted">Masukkan password baru setelah membuka tautan pemulihan dari email.</p><label>Password baru</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12"><label style="margin-top:10px">Ulangi password baru</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12"><p><button type="button" id="saveNewPassword">Simpan Password Baru</button></p><div id="recoveryMsg" class="muted"></div></div>
+<h2>Login Pengguna</h2><p class="muted">Gunakan email dan password akun yang telah didaftarkan administrator.</p>
+<div class="grid"><div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@perusahaan.com"></div><div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div></div>
+<div class="row" style="margin-top:14px"><button id="loginBtn">Login</button><button id="resetBtn" class="secondary">Lupa password?</button></div><p id="loginMsg" class="muted" aria-live="polite"></p>
+<div id="recoveryBox" class="hidden"><h3>Buat Password Baru</h3><label>Password baru</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password"><label style="margin-top:10px">Ulangi password baru</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password"><button id="savePassword" style="margin-top:12px">Simpan Password Baru</button><p id="recoveryMsg" class="muted"></p></div>
 </section>
-
 <section id="app" class="hidden">
-<section class="card">
-<div class="row" style="justify-content:space-between"><div><b id="who"></b><div class="muted" id="role"></div></div><button class="secondary" id="logoutBtn">Keluar</button></div>
-<div id="connection" class="muted" style="margin-top:10px">Menghubungkan...</div>
-</section>
-
-<section class="card" id="entryCard">
-<h2>B. Monitoring Kegiatan dan Realisasi Harian</h2>
+<section class="card" id="userBar"><div class="row" style="justify-content:space-between"><div><b id="who"></b><div class="muted" id="role"></div></div><button id="logoutBtn" class="secondary">Keluar</button></div><p id="connection" class="muted" style="margin-bottom:0">Menghubungkan ke server...</p></section>
+<section class="card" id="entryCard"><h2>B. MONITORING KEGIATAN DAN REALISASI HARIAN</h2>
 <form id="entryForm" class="grid">
 <div><label>Tanggal</label><input id="tanggal" type="date" required></div>
-<div><label>Nama</label><select id="nama" required><option>Desnita</option><option>Syukri</option><option>Jessica</option></select></div>
-<div class="full"><label>Kegiatan yang Dilaksanakan</label><textarea id="kegiatan" required></textarea></div>
+<div id="nameWrap"><label>Nama</label><select id="nama" required><option value="Desnita">Desnita</option><option value="Syukri">Syukri</option><option value="Jessica">Jessica</option></select></div>
+<div class="full"><label>Kegiatan yang Dilaksanakan</label><textarea id="kegiatan" required placeholder="Uraikan kegiatan yang dilaksanakan"></textarea></div>
 <div><label>Target / Output</label><textarea id="target" required></textarea></div>
 <div><label>Realisasi</label><textarea id="realisasi"></textarea></div>
-<div><label>Status</label><select id="status"><option>Selesai</option><option>Dalam Proses</option><option>Terkendala</option><option>Belum Dilaksanakan</option></select></div>
+<div><label>Status</label><select id="status" required><option>Dalam Proses</option><option>Selesai</option><option>Terkendala</option><option>Belum Dilaksanakan</option></select></div>
 <div><label>Kendala dan Tindak Lanjut</label><textarea id="kendala"></textarea></div>
-<div class="full row"><button type="submit">Simpan Kegiatan</button><button type="reset" class="secondary">Kosongkan Form</button><span id="saveMsg" class="muted"></span></div>
-</form>
-</section>
-
-<section class="card" id="legacyReport">
-<h2 id="reportTitle">Laporan Kegiatan Saya</h2>
-
-
-<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Kegiatan</th><th>Target / Output</th><th>Realisasi</th><th>Status</th><th>Kendala dan Tindak Lanjut</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="muted">Data diperbarui otomatis melalui koneksi realtime Supabase. Akses data tetap mengikuti izin akun.</p>
-</section>
-<section class="card" id="formalReport"><h2>B. MONITORING KEGIATAN DAN REALISASI HARIAN</h2><div id="stats" class="stats"></div><div class="row" style="margin:16px 0"><label style="margin:0">Filter tanggal</label><input id="filterDate" type="date" style="max-width:190px"><button id="clearFilter" class="secondary">Semua tanggal</button><button id="refreshBtn" class="secondary">Muat ulang</button><button id="printBtn" class="secondary">Cetak / Simpan PDF</button><button id="printTemplateBtn" class="secondary">Cetak Format Lengkap</button><button id="csvBtn" class="secondary">Unduh Excel (CSV)</button><button id="jsonBtn" class="secondary">Unduh JSON</button></div><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Kegiatan yang Dilaksanakan</th><th>Target / Output</th><th>Realisasi</th><th>Status</th><th>Kendala dan Tindak Lanjut</th></tr></thead><tbody id="formalRows"></tbody></table></div><div class="row screenOnly" id="formalSaveArea" style="margin-top:12px"><button type="button" id="saveAllFormal">Simpan Semua Isian</button><span id="formalSaveMsg" class="muted"></span></div><h2>C. STANDAR KOLABORASI TIM</h2><ul><li>Saling memberikan informasi dan data yang dibutuhkan agar dokumen serta administrasi tetap konsisten.</li><li>Melakukan koordinasi sejak awal apabila ditemukan ketidaksesuaian dokumen, data IT Inventory, atau administrasi Bonded Zone.</li><li>Membantu pekerjaan anggota tim lain sesuai kebutuhan operasional, tanpa mengabaikan tanggung jawab utama masing-masing.</li><li>Menyampaikan progres, kendala, dan tindak lanjut pekerjaan secara berkala kepada penanggung jawab/atasan.</li></ul><h2>D. EVALUASI</h2><p>Evaluasi dilakukan berdasarkan ketepatan waktu, akurasi dan kelengkapan hasil kerja, penyelesaian revisi/kendala, serta kontribusi kolaborasi antaranggota tim.</p><div class="signature-grid"><div><b>Disusun oleh</b><br><br><br>Nama: ______________________<br>Tanggal: ____________________</div><div><b>Diperiksa oleh</b><br><br><br>Nama: Desnita<br>Tanggal: ____________________</div><div><b>Disetujui oleh</b><br><br><br>Nama: Idris<br>Tanggal: ____________________</div></div></section>
+<div class="full row"><button type="submit" id="saveBtn">Simpan Kegiatan</button><button type="button" id="clearBtn" class="secondary">Kosongkan Form</button><span id="saveMsg" class="muted" aria-live="polite"></span></div>
+</form></section>
+<section class="card hidden" id="adminCard"><h2>Dashboard Pemantauan Admin</h2><div class="stats" id="stats"></div><div class="row no-print" style="margin:16px 0"><div><label>Tanggal pemantauan</label><input type="date" id="monitorDate"></div><button id="reloadBtn" class="secondary" style="align-self:end">Muat Ulang</button></div><h3>Status Pengisian Anggota Tim</h3><div class="tablewrap"><table style="min-width:450px"><thead><tr><th>Nama</th><th>Status</th><th>Waktu pembaruan</th></tr></thead><tbody id="completionRows"></tbody></table></div></section>
+<section class="card" id="reportCard"><h2>Riwayat Monitoring Kegiatan</h2><div class="row no-print" style="margin-bottom:14px"><div><label>Filter tanggal</label><input type="date" id="filterDate"></div><div id="filterNameWrap"><label>Nama</label><select id="filterName"><option value="">Semua pegawai</option><option>Desnita</option><option>Syukri</option><option>Jessica</option></select></div><button id="clearFilter" class="secondary" style="align-self:end">Hapus Filter</button><button id="printBtn" class="secondary" style="align-self:end">Cetak / Simpan PDF</button><button id="csvBtn" class="secondary" style="align-self:end">Unduh CSV</button><button id="jsonBtn" class="secondary" style="align-self:end">Unduh JSON</button></div>
+<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Kegiatan yang Dilaksanakan</th><th>Target / Output</th><th>Realisasi</th><th>Status</th><th>Kendala dan Tindak Lanjut</th><th class="no-print">Aksi</th></tr></thead><tbody id="reportRows"><tr><td colspan="8" class="empty">Memuat data...</td></tr></tbody></table></div>
+<h2 style="margin-top:30px">C. STANDAR KOLABORASI TIM</h2><ul><li>Saling memberikan informasi dan data yang dibutuhkan agar dokumen serta administrasi tetap konsisten.</li><li>Melakukan koordinasi sejak awal apabila ditemukan ketidaksesuaian dokumen, data IT Inventory, atau administrasi Bonded Zone.</li><li>Membantu pekerjaan anggota tim lain sesuai kebutuhan operasional, tanpa mengabaikan tanggung jawab utama masing-masing.</li><li>Menyampaikan progres, kendala, dan tindak lanjut pekerjaan secara berkala kepada penanggung jawab/atasan.</li></ul>
+<h2>D. EVALUASI</h2><p>Evaluasi dilakukan berdasarkan ketepatan waktu, akurasi dan kelengkapan hasil kerja, penyelesaian revisi/kendala, serta kontribusi kolaborasi antaranggota tim.</p>
+<div class="signature"><div><b>Disusun oleh</b><br><br><br>Nama: ____________________<br>Tanggal: __________________</div><div><b>Diperiksa oleh</b><br><br><br>Nama: Desnita<br>Tanggal: __________________</div><div><b>Disetujui oleh</b><br><br><br>Nama: Idris<br>Tanggal: __________________</div></div></section>
 </section>
 </main>
 <script>
-const SUPABASE_URL = "https://vpulphkwelragaduavek.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_8yUwdRJJ5JwvoGyfF_SJOg_pvxMg4DY";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let currentUser=null, profile=null, channel=null, allRows=[], profileUsers={};
-const $=id=>document.getElementById(id);
-const people=["Desnita","Syukri","Jessica"];
-const baseDates=["2026-12-14","2026-12-15","2026-12-16","2026-12-17","2026-12-18"];
-function getMonitoringDates(){return [...new Set([...baseDates,...allRows.map(r=>r.tanggal).filter(Boolean)])].sort();}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function msg(id,text,cls="muted"){ $(id).textContent=text; $(id).className=cls; }
-async function getProfile(user){
- const {data,error}=await db.from("profiles").select("*").eq("user_id",user.id).maybeSingle();
- if(error) throw error;
- return data;
-}
-async function startApp(session){
- currentUser=session.user;
+const SUPABASE_URL="https://vpulphkwelragaduavek.supabase.co";
+const SUPABASE_KEY="sb_publishable_8yUwdRJJ5JwvoGyfF_SJOg_pvxMg4DY";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id), PEOPLE=["Desnita","Syukri","Jessica"];
+let user=null,profile=null,profiles=[],records=[],realtime=null,editingId=null,booting=false;
+const localDate=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function say(id,text,kind="muted"){ $(id).textContent=text;$(id).className=kind; }
+function isAdmin(){return profile?.role==="admin"}
+function personId(name){return profiles.find(p=>p.nama===name)?.user_id||null}
+async function boot(session){
+ if(booting||!session?.user)return;booting=true;
  try{
-  profile=await getProfile(currentUser);
-  if(!profile) throw new Error("Profil pengguna tidak ditemukan. Minta admin memeriksa tabel profiles dan user_id akun.");
+  user=session.user;
+  const {data:p,error}=await db.from("profiles").select("user_id,nama,role").eq("user_id",user.id).single();
+  if(error)throw error;if(!p)throw new Error("Profil akun belum terdaftar. Hubungi administrator.");
+  profile=p;
+  profiles=isAdmin()?(await db.from("profiles").select("user_id,nama,role").order("nama")).data||[p]:[p];
+  $("who").textContent=p.nama;$("role").textContent=isAdmin()?"ADMIN":"PEGAWAI";
   $("loginCard").classList.add("hidden");$("app").classList.remove("hidden");
-  const isAdmin=profile.role==="admin";
-  if(isAdmin){const pr=await db.from("profiles").select("nama,user_id");if(pr.error)throw pr.error;profileUsers=Object.fromEntries((pr.data||[]).map(x=>[String(x.nama||"").toLowerCase(),x.user_id]));}
-  $("who").textContent=profile.nama||currentUser.email;
-  $("role").textContent=isAdmin?"ADMIN":"PEGAWAI";
-  $("reportTitle").textContent=isAdmin?"Pemantauan Seluruh Kegiatan":"Laporan Kegiatan Saya";
-  $("nama").value=profile.nama||"Desnita";
-  $("nama").disabled=!isAdmin;
-  $("entryCard").classList.remove("hidden");
-  msg("connection","Terhubung ke Supabase · "+currentUser.email,"ok");
-  await loadRows();
-  if(channel) await db.removeChannel(channel);
-  channel=db.channel("monitoring-kegiatan-live").on("postgres_changes",{event:"*",schema:"public",table:"monitoring_kegiatan"},()=>loadRows()).subscribe((s)=>{if(s==="SUBSCRIBED")msg("connection","Terhubung · pembaruan realtime aktif","ok");});
- }catch(e){$("app").classList.add("hidden");$("loginCard").classList.remove("hidden");msg("loginMsg",e.message,"bad");}
+  $("adminCard").classList.toggle("hidden",!isAdmin());
+  $("nameWrap").classList.toggle("hidden",!isAdmin());
+  $("filterNameWrap").classList.toggle("hidden",!isAdmin());
+  $("nama").value=p.role==="admin"?"Desnita":p.nama;
+  $("nama").disabled=!isAdmin();
+  $("monitorDate").value=localDate();$("tanggal").value=localDate();
+  say("connection","Mengambil data kegiatan...");await loadData();
+  if(realtime)await db.removeChannel(realtime);
+  realtime=db.channel("exim-monitoring-live").on("postgres_changes",{event:"*",schema:"public",table:"monitoring_kegiatan"},()=>loadData()).subscribe(s=>{if(s==="SUBSCRIBED")say("connection","Terhubung · pembaruan realtime aktif","ok");if(s==="CHANNEL_ERROR")say("connection","Realtime terputus. Gunakan Muat Ulang untuk memperbarui data.","bad")});
+ }catch(e){$("app").classList.add("hidden");$("loginCard").classList.remove("hidden");say("loginMsg",e.message,"bad");}
+ finally{booting=false}
 }
-async function loadRows(){
- const {data,error}=await db.from("monitoring_kegiatan").select("*").order("tanggal",{ascending:false}).order("nama");
- if(error){msg("connection","Gagal memuat data: "+error.message,"bad");return;}
- allRows=data||[];
- renderFormalReport();
- const isAdmin=profile?.role==="admin";
- const filter=$("filterDate").value;
- const filtered=filter?allRows.filter(x=>x.tanggal===filter):allRows;
- $("stats").innerHTML=`<div class="stat">Laporan tampil<b>${filtered.length}</b></div><div class="stat">Selesai<b>${filtered.filter(x=>x.status==="Selesai").length}</b></div><div class="stat">Perlu perhatian<b>${filtered.filter(x=>["Terkendala","Belum Dilaksanakan"].includes(x.status)).length}</b></div>`;
- if(isAdmin){
-  const dates=getMonitoringDates();
-  const summary=people.map(n=>{
-   const done=dates.filter(d=>allRows.some(r=>r.nama===n&&r.tanggal===d)).length;
-   return `<tr><td>${esc(n)}</td><td>${done}/${dates.length}</td><td>${dates.length?Math.round(done/dates.length*100):0}%</td></tr>`;
-  }).join("");
-  $("adminSummary")?.remove();
-  const box=document.createElement("div");box.id="adminSummary";box.className="card";
-  box.innerHTML='<h3>Rekap Pengisian Kegiatan</h3><div class="tablewrap"><table style="min-width:0"><thead><tr><th>Nama</th><th>Hari terisi</th><th>Persentase</th></tr></thead><tbody>'+summary+'</tbody></table></div><p class="muted">Persentase dihitung dari tanggal dasar 14–18 Desember 2026 ditambah seluruh tanggal lain yang sudah memiliki data.</p>';
-  $("formalReport").insertBefore(box,$("formalReport").querySelector(".tablewrap"));
- } else {$("adminSummary")?.remove();}
- $("rows").innerHTML=filtered.map(r=>`<tr><td>${esc(r.tanggal)}</td><td>${esc(r.nama)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.target_output)}</td><td>${esc(r.realisasi)}</td><td>${esc(r.status)}</td><td>${esc(r.kendala_tindak_lanjut)}</td></tr>`).join("")||'<tr><td colspan="7">Belum ada data untuk filter ini.</td></tr>';
- renderFormalReport();
+async function loadData(){
+ if(!user)return;
+ let q=db.from("monitoring_kegiatan").select("id,tanggal,nama,kegiatan,target_output,realisasi,status,kendala_tindak_lanjut,user_id,updated_at").order("tanggal",{ascending:false}).order("nama");
+ const {data,error}=await q;
+ if(error){say("connection","Gagal membaca data: "+error.message,"bad");return}
+ records=data||[];render();
 }
-function renderFormalReport(){
- const dates=getMonitoringDates();
- const names=profile?.role==="admin"?people:[profile?.nama].filter(Boolean);
- const map=new Map(allRows.map(r=>[r.tanggal+"|"+r.nama,r])); const out=[];
- for(const n of names){
-  out.push('<tr class="person-group"><td colspan="7"><b>'+esc(n)+'</b></td></tr>');
-  for(const d of dates){
-   const r=map.get(d+"|"+n)||{}; const key=d+"-"+n.toLowerCase();
-   const field=(id,value)=>'<textarea id="f-'+id+'-'+key+'" rows="2" style="min-width:125px">'+esc(value||"")+'</textarea>';
-   const status='<select id="f-status-'+key+'"><option value="">Pilih status</option>'+["Selesai","Dalam Proses","Terkendala","Belum Dilaksanakan"].map(s=>'<option value="'+s+'" '+(r.status===s?"selected":"")+' >'+s+'</option>').join("")+'</select>';
-   out.push('<tr><td>'+d.split("-").reverse().join("-")+'</td><td>'+esc(n)+'</td><td>'+field("kegiatan",r.kegiatan)+'</td><td>'+field("target",r.target_output)+'</td><td>'+field("realisasi",r.realisasi)+'</td><td>'+status+'</td><td>'+field("kendala",r.kendala_tindak_lanjut)+'</td></tr>');
-  }
+function render(){
+ const date=$("monitorDate").value||localDate();
+ const onDate=records.filter(r=>r.tanggal===date);
+ const filled=PEOPLE.filter(n=>onDate.some(r=>r.nama===n)).length;
+ if(isAdmin()){
+  $("stats").innerHTML=[["Laporan hari ini",onDate.length],["Pegawai sudah mengisi",filled],["Belum mengisi",PEOPLE.length-filled],["Persentase",Math.round(filled/PEOPLE.length*100)+"%"]].map(x=>'<div class="stat">'+x[0]+'<b>'+x[1]+'</b></div>').join("");
+  $("completionRows").innerHTML=PEOPLE.map(n=>{const r=onDate.find(x=>x.nama===n);return '<tr><td>'+n+'</td><td><span class="pill '+(r?"done":"missing")+'">'+(r?"Sudah diisi":"Belum diisi")+'</span></td><td>'+(r&&r.updated_at?new Date(r.updated_at).toLocaleString("id-ID"):"—")+'</td></tr>'}).join("");
  }
- $("formalRows").innerHTML=out.join(""); $("formalSaveArea").style.display="flex";
+ let shown=records;
+ const fd=$("filterDate").value,fn=isAdmin()?$ ("filterName").value:"";
+ if(fd)shown=shown.filter(r=>r.tanggal===fd);if(fn)shown=shown.filter(r=>r.nama===fn);
+ $("reportRows").innerHTML=shown.length?shown.map(r=>'<tr><td>'+esc(r.tanggal)+'</td><td>'+esc(r.nama)+'</td><td>'+esc(r.kegiatan)+'</td><td>'+esc(r.target_output)+'</td><td>'+esc(r.realisasi)+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.kendala_tindak_lanjut)+'</td><td class="no-print actions"><button class="secondary" onclick="editRecord('+r.id+')">Edit</button> '+(isAdmin()?'<button class="danger" onclick="deleteRecord('+r.id+')">Hapus</button>':'')+'</td></tr>').join(""):'<tr><td colspan="8" class="empty">Belum ada kegiatan pada filter ini.</td></tr>';
 }
-async function saveAllFormal(){
- if(!currentUser||!profile)return;
- const dates=getMonitoringDates();
- const names=profile.role==="admin"?people:[profile.nama].filter(Boolean); const payloads=[];
- for(const name of names){for(const date of dates){const key=date+"-"+name.toLowerCase();const get=id=>document.getElementById("f-"+id+"-"+key);const row={tanggal:date,nama:name,kegiatan:get("kegiatan").value.trim(),target_output:get("target").value.trim(),realisasi:get("realisasi").value.trim(),status:get("status").value,kendala_tindak_lanjut:get("kendala").value.trim(),user_id:profile.role==="admin"?(profileUsers[name.toLowerCase()]||currentUser.id):currentUser.id,updated_at:new Date().toISOString()};if(row.kegiatan||row.target_output||row.realisasi||row.status||row.kendala_tindak_lanjut)payloads.push(row);}}
- if(!payloads.length){alert("Belum ada isian untuk disimpan.");return;}
- $("formalSaveMsg").textContent="Menyimpan "+payloads.length+" baris..."; const {error}=await db.from("monitoring_kegiatan").upsert(payloads,{onConflict:"tanggal,nama"});
- if(error){$("formalSaveMsg").textContent="Gagal menyimpan: "+error.message;return;}
- $("formalSaveMsg").textContent="Berhasil menyimpan "+payloads.length+" baris."; await loadRows();
-}
-function exportRows(){const date=$("filterDate").value;return date?allRows.filter(r=>r.tanggal===date):allRows;}
-function downloadFile(filename,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function exportName(ext){const d=$("filterDate").value;const stamp=new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");return "EXIM-Monitoring-"+(d||"Semua-Tanggal")+"-"+stamp+"."+ext;}
-function csvCell(value){let s=String(value??"");if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
-$("csvBtn").onclick=()=>{const rows=exportRows();if(!rows.length){alert("Belum ada data untuk diunduh.");return;}const headers=["Tanggal","Nama","Kegiatan yang Dilaksanakan","Target / Output","Realisasi","Status","Kendala dan Tindak Lanjut"];const keys=["tanggal","nama","kegiatan","target_output","realisasi","status","kendala_tindak_lanjut"];const csv="\uFEFF"+[headers,...rows.map(r=>keys.map(k=>r[k]))].map(row=>row.map(csvCell).join(";")).join("\r\n");downloadFile(exportName("csv"),csv,"text/csv;charset=utf-8;");};
-$("jsonBtn").onclick=()=>{const rows=exportRows();if(!rows.length){alert("Belum ada data untuk diunduh.");return;}const backup={judul:"Monitoring Kegiatan dan Realisasi Harian",waktu_ekspor:new Date().toISOString(),filter_tanggal:$("filterDate").value||"Semua tanggal",jumlah_data:rows.length,data:rows};downloadFile(exportName("json"),JSON.stringify(backup,null,2),"application/json;charset=utf-8");};
-db.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){$("recoveryBox").classList.remove("hidden");msg("loginMsg","Tautan pemulihan diterima. Buat password baru di bawah.","ok");}});
-$("saveNewPassword").onclick=async()=>{const p=$("newPassword").value;const c=$("confirmPassword").value;if(p.length<12){msg("recoveryMsg","Password minimal 12 karakter.","bad");return;}if(p!==c){msg("recoveryMsg","Konfirmasi password tidak sama.","bad");return;}msg("recoveryMsg","Menyimpan password baru...");const {error}=await db.auth.updateUser({password:p});if(error){msg("recoveryMsg","Gagal: "+error.message,"bad");return;}msg("recoveryMsg","Password berhasil diperbarui. Silakan login kembali.","ok");await db.auth.signOut();$("recoveryBox").classList.add("hidden");};
-$("resetBtn").onclick=async()=>{const email=$("email").value.trim();if(!email){msg("loginMsg","Masukkan email akun terlebih dahulu.","bad");return;}msg("loginMsg","Meminta tautan reset password...");const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error){msg("loginMsg","Gagal mengirim tautan reset: "+error.message,"bad");return;}msg("loginMsg","Jika email terdaftar dan pengiriman email Supabase aktif, tautan reset telah dikirim. Periksa Inbox dan Spam.","ok");};
-$("loginBtn").onclick=async()=>{
- msg("loginMsg","Memeriksa akun...");
- const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error){msg("loginMsg",error.message,"bad");return;}
- await startApp(data.session);
-};
-$("logoutBtn").onclick=async()=>{if(channel)await db.removeChannel(channel);await db.auth.signOut();location.reload();};
-$("entryForm").onsubmit=async e=>{
- e.preventDefault();if(!currentUser||!profile)return;
- const nama=profile.role==="admin"?$("nama").value:profile.nama;
- const payload={tanggal:$("tanggal").value,nama,kegiatan:$("kegiatan").value.trim(),target_output:$("target").value.trim(),realisasi:$("realisasi").value.trim(),status:$("status").value,kendala_tindak_lanjut:$("kendala").value.trim(),user_id:profile.role==="admin"?(profileUsers[nama.toLowerCase()]||currentUser.id):currentUser.id,updated_at:new Date().toISOString()};
- msg("saveMsg","Menyimpan...");
- const {error}=await db.from("monitoring_kegiatan").upsert(payload,{onConflict:"tanggal,nama"});
- if(error){msg("saveMsg","Gagal: "+error.message,"bad");return;}
- msg("saveMsg","Berhasil disimpan.","ok");$("entryForm").reset();$("tanggal").value=new Date().toISOString().slice(0,10);$("nama").value=profile.nama||"Desnita";await loadRows();
-};
-$("saveAllFormal").onclick=saveAllFormal;$("refreshBtn").onclick=loadRows;$("filterDate").onchange=loadRows;$("printBtn").onclick=()=>window.print();$("printTemplateBtn").onclick=()=>{renderFormalReport();window.print();};$("clearFilter").onclick=()=>{$("filterDate").value="";loadRows();};
-$("tanggal").value=new Date().toISOString().slice(0,10);
-db.auth.getSession().then(({data})=>{if(data.session)startApp(data.session);});
+window.editRecord=id=>{const r=records.find(x=>x.id===id);if(!r)return;editingId=id;$("tanggal").value=r.tanggal;$("nama").value=r.nama;$("kegiatan").value=r.kegiatan||"";$("target").value=r.target_output||"";$("realisasi").value=r.realisasi||"";$("status").value=r.status||"Dalam Proses";$("kendala").value=r.kendala_tindak_lanjut||"";$("saveBtn").textContent="Perbarui Kegiatan";$("entryCard").scrollIntoView({behavior:"smooth"});};
+window.deleteRecord=async id=>{if(!isAdmin()||!confirm("Hapus laporan ini?"))return;const {error}=await db.from("monitoring_kegiatan").delete().eq("id",id);if(error){alert("Gagal menghapus: "+error.message);return}await loadData()};
+function clearForm(){editingId=null;$("entryForm").reset();$("tanggal").value=localDate();$("nama").value=isAdmin()?"Desnita":profile.nama;$("saveBtn").textContent="Simpan Kegiatan";say("saveMsg","","muted")}
+$("entryForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!user||!profile)return;
+ const name=isAdmin()?$ ("nama").value:profile.nama;
+ const payload={tanggal:$("tanggal").value,nama:name,kegiatan:$("kegiatan").value.trim(),target_output:$("target").value.trim(),realisasi:$("realisasi").value.trim(),status:$("status").value,kendala_tindak_lanjut:$("kendala").value.trim(),user_id:isAdmin()?(personId(name)||user.id):user.id,updated_at:new Date().toISOString()};
+ if(!payload.kegiatan||!payload.target_output){say("saveMsg","Kegiatan dan Target / Output wajib diisi.","bad");return}
+ say("saveMsg","Menyimpan data...");
+ let result=editingId?await db.from("monitoring_kegiatan").update(payload).eq("id",editingId):await db.from("monitoring_kegiatan").upsert(payload,{onConflict:"tanggal,nama"});
+ if(result.error){say("saveMsg","Gagal menyimpan: "+result.error.message,"bad");return}
+ say("saveMsg","Berhasil disimpan.","ok");clearForm();await loadData();
+});
+$("clearBtn").onclick=clearForm;
+$("loginBtn").onclick=async()=>{say("loginMsg","Memeriksa akun...");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)say("loginMsg","Login gagal: "+error.message,"bad")};
+$("resetBtn").onclick=async()=>{const email=$("email").value.trim();if(!email){say("loginMsg","Masukkan email terlebih dahulu.","bad");return}say("loginMsg","Mengirim permintaan reset...");const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href.split("#")[0]});say("loginMsg",error?"Gagal: "+error.message:"Permintaan reset diproses. Periksa Inbox dan Spam jika email terdaftar.","muted")};
+$("savePassword").onclick=async()=>{const a=$("newPassword").value,b=$("confirmPassword").value;if(a.length<8){say("recoveryMsg","Password minimal 8 karakter.","bad");return}if(a!==b){say("recoveryMsg","Konfirmasi password tidak sama.","bad");return}const {error}=await db.auth.updateUser({password:a});if(error){say("recoveryMsg","Gagal: "+error.message,"bad");return}say("recoveryMsg","Password berhasil diperbarui. Silakan login kembali.","ok");await db.auth.signOut()};
+$("logoutBtn").onclick=async()=>{if(realtime)await db.removeChannel(realtime);await db.auth.signOut();location.reload()};
+$("monitorDate").onchange=render;$("filterDate").onchange=render;$("filterName").onchange=render;$("reloadBtn").onclick=loadData;
+$("clearFilter").onclick=()=>{$("filterDate").value="";if(isAdmin())$("filterName").value="";render()};
+$("printBtn").onclick=()=>window.print();
+function exportRows(){let a=records;if($("filterDate").value)a=a.filter(r=>r.tanggal===$("filterDate").value);if(isAdmin()&&$("filterName").value)a=a.filter(r=>r.nama===$("filterName").value);return a}
+function download(name,body,type){const u=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement("a");a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$("csvBtn").onclick=()=>{const a=exportRows();if(!a.length)return alert("Tidak ada data untuk diekspor.");const h=["Tanggal","Nama","Kegiatan yang Dilaksanakan","Target / Output","Realisasi","Status","Kendala dan Tindak Lanjut"],k=["tanggal","nama","kegiatan","target_output","realisasi","status","kendala_tindak_lanjut"];const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';download("EXIM-Monitoring.csv","\uFEFF"+[h,...a.map(r=>k.map(x=>r[x]))].map(row=>row.map(cell).join(";")).join("\r\n"),"text/csv;charset=utf-8")};
+$("jsonBtn").onclick=()=>{const a=exportRows();if(!a.length)return alert("Tidak ada data untuk diekspor.");download("EXIM-Monitoring-backup.json",JSON.stringify({exported_at:new Date().toISOString(),data:a},null,2),"application/json")};
+db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY")$("recoveryBox").classList.remove("hidden");if(event==="SIGNED_IN"&&session)setTimeout(()=>boot(session),0)});
+db.auth.getSession().then(({data,error})=>{if(error)say("loginMsg",error.message,"bad");else if(data.session)boot(data.session)});
 </script>
 </body></html>
