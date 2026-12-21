@@ -116,7 +116,7 @@ async function loadRows(){
   $("adminSummary")?.remove();
   const box=document.createElement("div");box.id="adminSummary";box.className="card";
   box.innerHTML='<h3>Rekap Pengisian Kegiatan</h3><div class="tablewrap"><table style="min-width:0"><thead><tr><th>Nama</th><th>Hari terisi</th><th>Persentase</th></tr></thead><tbody>'+summary+'</tbody></table></div><p class="muted">Persentase dihitung dari tanggal dasar 14–18 Desember 2026 ditambah seluruh tanggal lain yang sudah memiliki data.</p>';
-  $("stats").parentElement.insertBefore(box,$("stats").parentElement.querySelector(".row"));
+  $("formalReport").insertBefore(box,$("formalReport").querySelector(".tablewrap"));
  } else {$("adminSummary")?.remove();}
  $("rows").innerHTML=filtered.map(r=>`<tr><td>${esc(r.tanggal)}</td><td>${esc(r.nama)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.target_output)}</td><td>${esc(r.realisasi)}</td><td>${esc(r.status)}</td><td>${esc(r.kendala_tindak_lanjut)}</td></tr>`).join("")||'<tr><td colspan="7">Belum ada data untuk filter ini.</td></tr>';
  renderFormalReport();
