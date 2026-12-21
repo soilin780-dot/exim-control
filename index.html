@@ -89,7 +89,7 @@ async function startApp(session){
   $("reportTitle").textContent=isAdmin?"Pemantauan Seluruh Kegiatan":"Laporan Kegiatan Saya";
   $("nama").value=profile.nama||"Desnita";
   $("nama").disabled=!isAdmin;
-  $("entryCard").classList.toggle("hidden",isAdmin);
+  $("entryCard").classList.remove("hidden");
   msg("connection","Terhubung ke Supabase · "+currentUser.email,"ok");
   await loadRows();
   if(channel) await db.removeChannel(channel);
@@ -161,7 +161,7 @@ $("logoutBtn").onclick=async()=>{if(channel)await db.removeChannel(channel);awai
 $("entryForm").onsubmit=async e=>{
  e.preventDefault();if(!currentUser||!profile)return;
  const nama=profile.role==="admin"?$("nama").value:profile.nama;
- const payload={tanggal:$("tanggal").value,nama,kegiatan:$("kegiatan").value.trim(),target_output:$("target").value.trim(),realisasi:$("realisasi").value.trim(),status:$("status").value,kendala_tindak_lanjut:$("kendala").value.trim(),user_id:currentUser.id,updated_at:new Date().toISOString()};
+ const payload={tanggal:$("tanggal").value,nama,kegiatan:$("kegiatan").value.trim(),target_output:$("target").value.trim(),realisasi:$("realisasi").value.trim(),status:$("status").value,kendala_tindak_lanjut:$("kendala").value.trim(),user_id:profile.role==="admin"?(profileUsers[nama.toLowerCase()]||currentUser.id):currentUser.id,updated_at:new Date().toISOString()};
  msg("saveMsg","Menyimpan...");
  const {error}=await db.from("monitoring_kegiatan").upsert(payload,{onConflict:"tanggal,nama"});
  if(error){msg("saveMsg","Gagal: "+error.message,"bad");return;}
