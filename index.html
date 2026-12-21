@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoring Kegiatan Harian REALTIME</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fb}
+*{box-sizing:border-box}body{margin:0}.top{background:#123b68;color:white;padding:22px 5%;box-shadow:0 2px 8px #0002}
+h1{font-size:clamp(21px,3vw,30px);margin:0 0 6px}.sub{opacity:.85}
+main{max-width:1200px;margin:24px auto;padding:0 16px}.card{background:white;border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 2px 12px #10204012}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit}
+textarea{min-height:82px;resize:vertical}.full{grid-column:1/-1}button{border:0;border-radius:7px;padding:11px 16px;background:#1769aa;color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e7edf5;color:#18324d}button.danger{background:#a83232}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#edf4fb;padding:15px;border-radius:9px}.stat b{display:block;font-size:25px;margin-top:5px}
+table{border-collapse:collapse;width:100%;min-width:850px}th,td{border-bottom:1px solid #e5eaf0;padding:10px;text-align:left;vertical-align:top;font-size:14px}th{background:#f2f6fa}
+.tablewrap{overflow:auto}.muted{color:#64748b;font-size:13px}.hidden{display:none}.status{font-weight:700}.ok{color:#16834a}.warn{color:#b7791f}.bad{color:#b42318}
+@media(max-width:650px){.grid,.stats{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Monitoring Kegiatan Harian REALTIME</h1><div class="sub">EXIM Control · Monitoring Kegiatan dan Realisasi Harian</div></header>
+<main>
+<section class="card" id="loginCard">
+<h2>Login Pengguna</h2>
+<p class="muted">Gunakan email dan password akun masing-masing yang telah didaftarkan oleh administrator.</p>
+<div class="grid">
+<div><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@perusahaan.com"></div>
+<div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+</div><p><button id="loginBtn">Login</button></p><div id="loginMsg" class="muted"></div>
+</section>
+
+<section id="app" class="hidden">
+<section class="card">
+<div class="row" style="justify-content:space-between"><div><b id="who"></b><div class="muted" id="role"></div></div><button class="secondary" id="logoutBtn">Keluar</button></div>
+<div id="connection" class="muted" style="margin-top:10px">Menghubungkan...</div>
+</section>
+
+<section class="card" id="entryCard">
+<h2>B. Monitoring Kegiatan dan Realisasi Harian</h2>
+<form id="entryForm" class="grid">
+<div><label>Tanggal</label><input id="tanggal" type="date" required></div>
+<div><label>Nama</label><select id="nama" required><option>Desnita</option><option>Syukri</option><option>Jessica</option></select></div>
+<div class="full"><label>Kegiatan yang Dilaksanakan</label><textarea id="kegiatan" required></textarea></div>
+<div><label>Target / Output</label><textarea id="target" required></textarea></div>
+<div><label>Realisasi</label><textarea id="realisasi"></textarea></div>
+<div><label>Status</label><select id="status"><option>Selesai</option><option>Dalam Proses</option><option>Terkendala</option><option>Belum Dilaksanakan</option></select></div>
+<div><label>Kendala dan Tindak Lanjut</label><textarea id="kendala"></textarea></div>
+<div class="full row"><button type="submit">Simpan Kegiatan</button><button type="reset" class="secondary">Kosongkan Form</button><span id="saveMsg" class="muted"></span></div>
+</form>
+</section>
+
+<section class="card">
+<h2 id="reportTitle">Laporan Kegiatan Saya</h2>
+<div id="stats" class="stats"></div>
+<div class="row" style="margin:16px 0"><label style="margin:0">Filter tanggal</label><input id="filterDate" type="date" style="max-width:190px"><button id="clearFilter" class="secondary">Semua tanggal</button><button id="refreshBtn" class="secondary">Muat ulang</button></div>
+<div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Kegiatan</th><th>Target / Output</th><th>Realisasi</th><th>Status</th><th>Kendala dan Tindak Lanjut</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">Data diperbarui otomatis melalui koneksi realtime Supabase. Akses data tetap mengikuti izin akun.</p>
+</section>
+</section>
+</main>
+<script>
+const SUPABASE_URL = "https://vpulphkwelragaduavek.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_8yUwdRJJ5JwvoGyfF_SJOg_pvxMg4DY";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser=null, profile=null, channel=null, allRows=[];
+const $=id=>document.getElementById(id);
+const people=["Desnita","Syukri","Jessica"];
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function msg(id,text,cls="muted"){ $(id).textContent=text; $(id).className=cls; }
+async function getProfile(user){
+ const {data,error}=await db.from("profiles").select("*").eq("user_id",user.id).maybeSingle();
+ if(error) throw error;
+ return data;
+}
+async function startApp(session){
+ currentUser=session.user;
+ try{
+  profile=await getProfile(currentUser);
+  if(!profile) throw new Error("Profil pengguna tidak ditemukan. Minta admin memeriksa tabel profiles dan user_id akun.");
+  $("loginCard").classList.add("hidden");$("app").classList.remove("hidden");
+  const isAdmin=profile.role==="admin";
+  $("who").textContent=profile.nama||currentUser.email;
+  $("role").textContent=isAdmin?"ADMIN":"PEGAWAI";
+  $("reportTitle").textContent=isAdmin?"Pemantauan Seluruh Kegiatan":"Laporan Kegiatan Saya";
+  $("nama").value=profile.nama||"Desnita";
+  $("nama").disabled=!isAdmin;
+  $("entryCard").classList.toggle("hidden",isAdmin?false:false);
+  msg("connection","Terhubung ke Supabase · "+currentUser.email,"ok");
+  await loadRows();
+  if(channel) await db.removeChannel(channel);
+  channel=db.channel("monitoring-kegiatan-live").on("postgres_changes",{event:"*",schema:"public",table:"monitoring_kegiatan"},()=>loadRows()).subscribe((s)=>{if(s==="SUBSCRIBED")msg("connection","Terhubung · pembaruan realtime aktif","ok");});
+ }catch(e){$("app").classList.add("hidden");$("loginCard").classList.remove("hidden");msg("loginMsg",e.message,"bad");}
+}
+async function loadRows(){
+ let q=db.from("monitoring_kegiatan").select("*").order("tanggal",{ascending:false}).order("nama");
+ const d=$("filterDate").value;if(d)q=q.eq("tanggal",d);
+ const {data,error}=await q;
+ if(error){msg("connection","Gagal memuat data: "+error.message,"bad");return;}
+ allRows=data||[];
+ const isAdmin=profile?.role==="admin";
+ const counts=allRows.length;
+ $("stats").innerHTML=`<div class="stat">Laporan tampil<b>${counts}</b></div><div class="stat">Selesai<b>${allRows.filter(x=>x.status==="Selesai").length}</b></div><div class="stat">Perlu perhatian<b>${allRows.filter(x=>["Terkendala","Belum Dilaksanakan"].includes(x.status)).length}</b></div>`;
+ $("rows").innerHTML=allRows.map(r=>`<tr><td>${esc(r.tanggal)}</td><td>${esc(r.nama)}</td><td>${esc(r.kegiatan)}</td><td>${esc(r.target_output)}</td><td>${esc(r.realisasi)}</td><td>${esc(r.status)}</td><td>${esc(r.kendala_tindak_lanjut)}</td></tr>`).join("")||'<tr><td colspan="7">Belum ada data untuk filter ini.</td></tr>';
+}
+$("loginBtn").onclick=async()=>{
+ msg("loginMsg","Memeriksa akun...");
+ const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){msg("loginMsg",error.message,"bad");return;}
+ await startApp(data.session);
+};
+$("logoutBtn").onclick=async()=>{if(channel)await db.removeChannel(channel);await db.auth.signOut();location.reload();};
+$("entryForm").onsubmit=async e=>{
+ e.preventDefault();if(!currentUser||!profile)return;
+ const nama=profile.role==="admin"?$("nama").value:profile.nama;
+ const payload={tanggal:$("tanggal").value,nama,kegiatan:$("kegiatan").value.trim(),target_output:$("target").value.trim(),realisasi:$("realisasi").value.trim(),status:$("status").value,kendala_tindak_lanjut:$("kendala").value.trim(),user_id:currentUser.id,updated_at:new Date().toISOString()};
+ msg("saveMsg","Menyimpan...");
+ const {error}=await db.from("monitoring_kegiatan").upsert(payload,{onConflict:"tanggal,nama"});
+ if(error){msg("saveMsg","Gagal: "+error.message,"bad");return;}
+ msg("saveMsg","Berhasil disimpan.","ok");$("entryForm").reset();$("tanggal").value=new Date().toISOString().slice(0,10);$("nama").value=profile.nama||"Desnita";await loadRows();
+};
+$("refreshBtn").onclick=loadRows;$("filterDate").onchange=loadRows;$("clearFilter").onclick=()=>{$("filterDate").value="";loadRows();};
+$("tanggal").value=new Date().toISOString().slice(0,10);
+db.auth.getSession().then(({data})=>{if(data.session)startApp(data.session);});
+</script>
+</body></html>
