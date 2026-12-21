@@ -50,8 +50,17 @@ for each row execute function private.set_updated_at();
 
 create index if not exists monitoring_kegiatan_user_id_idx
 on public.monitoring_kegiatan(user_id);
-create unique index if not exists monitoring_kegiatan_tanggal_nama_uidx
-on public.monitoring_kegiatan(tanggal,nama);
+alter table public.monitoring_kegiatan alter column tanggal set not null;
+alter table public.monitoring_kegiatan alter column nama set not null;
+alter table public.monitoring_kegiatan alter column user_id set not null;
+do $
+begin
+  if not exists (select 1 from pg_constraint where conrelid='public.monitoring_kegiatan'::regclass and conname='monitoring_kegiatan_status_check') then
+    alter table public.monitoring_kegiatan
+      add constraint monitoring_kegiatan_status_check
+      check (status is null or status in ('Selesai','Dalam Proses','Terkendala','Belum Dilaksanakan'));
+  end if;
+end $;
 
 alter table public.profiles enable row level security;
 alter table public.monitoring_kegiatan enable row level security;
@@ -61,7 +70,6 @@ grant select on public.profiles to authenticated;
 grant select,insert,update,delete on public.monitoring_kegiatan to authenticated;
 grant usage on schema private to authenticated;
 grant execute on function private.is_admin() to authenticated;
-grant execute on function private.set_updated_at() to authenticated;
 
 drop policy if exists profiles_select_scoped on public.profiles;
 create policy profiles_select_scoped on public.profiles
