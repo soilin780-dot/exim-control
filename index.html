@@ -97,12 +97,18 @@ function clearForm(){editingId=null;$("entryForm").reset();$("tanggal").value=lo
 $("entryForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!user||!profile)return;
  const name=isAdmin()?$ ("nama").value:profile.nama;
- const payload={tanggal:$("tanggal").value,nama:name,kegiatan:$("kegiatan").value.trim(),target_output:$("target").value.trim(),realisasi:$("realisasi").value.trim(),status:$("status").value,kendala_tindak_lanjut:$("kendala").value.trim(),user_id:isAdmin()?(personId(name)||user.id):user.id,updated_at:new Date().toISOString()};
- if(!payload.kegiatan||!payload.target_output){say("saveMsg","Kegiatan dan Target / Output wajib diisi.","bad");return}
+ const ownerId=isAdmin()?personId(name):user.id;
+ if(!ownerId){say("saveMsg","Tidak ditemukan profil pegawai untuk nama "+name+". Data tidak disimpan.","bad");return}
+ const payload={tanggal:$("tanggal").value,nama:name,kegiatan:$("kegiatan").value.trim(),target_output:$("target").value.trim(),realisasi:$("realisasi").value.trim(),status:$("status").value,kendala_tindak_lanjut:$("kendala").value.trim(),user_id:ownerId,updated_at:new Date().toISOString()};
+ if(!payload.tanggal||!payload.kegiatan||!payload.target_output){say("saveMsg","Tanggal, Kegiatan, dan Target / Output wajib diisi.","bad");return}
+ const button=$("saveBtn");button.disabled=true;
  say("saveMsg","Menyimpan data...");
- let result=editingId?await db.from("monitoring_kegiatan").update(payload).eq("id",editingId):await db.from("monitoring_kegiatan").upsert(payload,{onConflict:"tanggal,nama"});
- if(result.error){say("saveMsg","Gagal menyimpan: "+result.error.message,"bad");return}
- say("saveMsg","Berhasil disimpan.","ok");clearForm();await loadData();
+ try{
+  const result=editingId?await db.from("monitoring_kegiatan").update(payload).eq("id",editingId):await db.from("monitoring_kegiatan").upsert(payload,{onConflict:"tanggal,nama"});
+  if(result.error)throw result.error;
+  say("saveMsg","Berhasil disimpan ke database.","ok");clearForm();await loadData();
+ }catch(err){say("saveMsg","Gagal menyimpan: "+(err?.message||String(err)),"bad")}
+ finally{button.disabled=false}
 });
 $("clearBtn").onclick=clearForm;
 $("loginBtn").onclick=async()=>{say("loginMsg","Memeriksa akun...");const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)say("loginMsg","Login gagal: "+error.message,"bad")};
@@ -113,7 +119,7 @@ $("monitorDate").onchange=render;$("filterDate").onchange=render;$("filterName")
 $("clearFilter").onclick=()=>{$("filterDate").value="";if(isAdmin())$("filterName").value="";render()};
 $("printBtn").onclick=()=>window.print();
 function exportRows(){let a=records;if($("filterDate").value)a=a.filter(r=>r.tanggal===$("filterDate").value);if(isAdmin()&&$("filterName").value)a=a.filter(r=>r.nama===$("filterName").value);return a}
-function download(name,body,type){const u=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement("a");a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function download(name,body,type){const u=URL.createObjectURL(new Blob([body],{type}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $("csvBtn").onclick=()=>{const a=exportRows();if(!a.length)return alert("Tidak ada data untuk diekspor.");const h=["Tanggal","Nama","Kegiatan yang Dilaksanakan","Target / Output","Realisasi","Status","Kendala dan Tindak Lanjut"],k=["tanggal","nama","kegiatan","target_output","realisasi","status","kendala_tindak_lanjut"];const cell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';download("EXIM-Monitoring.csv","\uFEFF"+[h,...a.map(r=>k.map(x=>r[x]))].map(row=>row.map(cell).join(";")).join("\r\n"),"text/csv;charset=utf-8")};
 $("jsonBtn").onclick=()=>{const a=exportRows();if(!a.length)return alert("Tidak ada data untuk diekspor.");download("EXIM-Monitoring-backup.json",JSON.stringify({exported_at:new Date().toISOString(),data:a},null,2),"application/json")};
 db.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){$("app").classList.add("hidden");$("loginCard").classList.remove("hidden");$("recoveryBox").classList.remove("hidden");return}if(event==="SIGNED_IN"&&session)setTimeout(()=>boot(session),0)});
